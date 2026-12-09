@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "cd.cmplubumbashi.philapp",
+        "sha256_cert_fingerprints": ["63:1B:2C:2B:FA:A1:27:42:E1:FD:48:95:CD:54:62:68:99:AD:82:2B:AF:53:A5:1C:07:3B:14:09:82:D5:31:70"]
+      }
+    }]
