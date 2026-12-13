@@ -6,6 +6,8 @@
   const icon = (id, cls) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); if (cls) s.setAttribute('class', cls); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.appendChild(u); return s; };
   const rid = () => Net.hex(crypto.getRandomValues(new Uint8Array(12)));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const APP = window.TukoAndroid || null; // présent dans l'application Android
+  if (APP) { const l = document.getElementById('apk-link'); if (l) l.remove(); }
 
   const S = { me: null, contacts: {}, chats: {}, open: null, localPeer: null, since: 0 };
   const LS = {
@@ -169,7 +171,8 @@
         .then(() => { acc.dirAt = Date.now(); LS.set('tuko.account', acc); });
     }
     handleInviteHash();
-    if ('Notification' in window && Notification.permission === 'default') setTimeout(askNotif, 4000);
+    if (APP) { setTimeout(() => { if (!APP.canNotify()) APP.askNotify(); }, 3000); APP.ready(); }
+    else if ('Notification' in window && Notification.permission === 'default') setTimeout(askNotif, 4000);
   }
 
   /* ───────── réception ───────── */
@@ -616,7 +619,8 @@
   }
   $('#b-myqr').onclick = showMyCode;
   async function shareInvite() {
-    const text = `Rejoins-moi sur Tuko, notre messagerie privée : ${inviteLink()}`;
+    const text = `Rejoins-moi sur Tuko, notre messagerie privée : ${inviteLink()}\nApplication Android : ${location.origin + location.pathname}android/`;
+    if (APP) return APP.share(text);
     if (navigator.share) { try { await navigator.share({ title: 'Tuko', text }); return; } catch (_) { return; } }
     try { await navigator.clipboard.writeText(text); toast('Lien copié.'); } catch (_) { prompt('Copiez ce lien :', inviteLink()); }
   }
@@ -652,25 +656,29 @@
     $('#me-name').textContent = me.name;
     $('#me-user').textContent = '@' + me.user + (me.phone ? ' · ' + me.phone : '');
     $('#me-qr').innerHTML = QR.svg(inviteLink());
-    $('#b-notif').textContent = 'Notification' in window && Notification.permission === 'granted' ? 'Activées' : 'Activer';
+    $('#b-notif').textContent = notifOn() ? 'Activées' : 'Activer';
     updateNet();
     flush();
     go('me');
   };
   $('#b-share-link').onclick = shareInvite;
   $('#b-notif').onclick = askNotif;
+  function notifOn() { return APP ? APP.canNotify() : 'Notification' in window && Notification.permission === 'granted'; }
   async function askNotif() {
+    if (APP) { APP.askNotify(); setTimeout(() => { $('#b-notif').textContent = notifOn() ? 'Activées' : 'Activer'; }, 4000); return; }
     if (!('Notification' in window)) return toast('Notifications non prises en charge ici.');
     const r = await Notification.requestPermission();
     $('#b-notif').textContent = r === 'granted' ? 'Activées' : 'Activer';
   }
+  window.tukoOpenChat = id => { if (S.me && S.chats[id]) openChat(id); };
   $('#b-logout').onclick = () => {
     if (!confirm('Se déconnecter ? Vous pourrez revenir avec votre identifiant et votre mot de passe.')) return;
     LS.del('tuko.account'); Local.close(); location.reload();
   };
   async function notify(chat, m) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const title = chat.type === 'group' ? `${chatTitle(chat)} · ${contactName(m.from)}` : contactName(m.from);
+    if (APP) { try { APP.notify(title, preview(m), chat.id); } catch (_) {} return; }
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
     try {
       const reg = await navigator.serviceWorker.getRegistration();
       const opts = { body: preview(m), tag: chat.id, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { chat: chat.id }, renotify: true };
@@ -733,6 +741,7 @@
     } catch (e) { nearMsg(e.message || 'Code invalide.'); }
   }
   $('#b-near-copy').onclick = async () => {
+    if (APP) return APP.share(nearCode);
     if (navigator.share) { try { await navigator.share({ text: nearCode }); return; } catch (_) { return; } }
     try { await navigator.clipboard.writeText(nearCode); toast('Code copié.'); } catch (_) { prompt('Code :', nearCode); }
   };

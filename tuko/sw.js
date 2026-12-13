@@ -1,5 +1,5 @@
 /* Service worker Tuko : l'application s'ouvre même sans internet */
-const VERSION = 'tuko-v1.0.0';
+const VERSION = 'tuko-v1.1.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/db.js', 'js/net.js', 'js/local.js', 'js/app.js',
