@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f1315">
+<meta name="description" content="Tuko : messagerie privée, chiffrée, pour un petit cercle.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tuko</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7-8-1z" fill="currentColor"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-near" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c1-3.4 3.3-5 6-5s5 1.6 6 5M15 15.2c.6-.2 1.3-.3 2-.3 2.2 0 3.6 1.4 4.2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<!-- Connexion / création de compte -->
+<section id="v-auth" class="view">
+  <div class="auth">
+    <div class="brand"><img src="icons/icon-192.png" alt=""><h1>Tuko</h1></div>
+    <p class="muted center">Messagerie privée et chiffrée pour votre cercle.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="login">Connexion</button>
+      <button class="tab" data-tab="signup">Créer un compte</button>
+    </div>
+    <form id="f-login" class="form">
+      <label>Identifiant<input name="user" autocomplete="username" autocapitalize="none" required></label>
+      <label>Mot de passe<input name="pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Se connecter</button>
+    </form>
+    <form id="f-signup" class="form hidden">
+      <label>Votre nom<input name="name" autocomplete="name" required maxlength="40" placeholder="Ex. Philippe"></label>
+      <label>Identifiant<input name="user" autocomplete="username" autocapitalize="none" required pattern="[a-zA-Z0-9_.\-]{3,24}" placeholder="Ex. philippe243"><small>3 à 24 lettres ou chiffres, sans espace</small></label>
+      <label>Téléphone (facultatif)<input name="phone" type="tel" autocomplete="tel" placeholder="Ex. 0991234567"><small>Permet à vos proches de vous trouver par votre numéro</small></label>
+      <label>Mot de passe<input name="pass" type="password" autocomplete="new-password" required minlength="8"><small>8 caractères minimum. Ne l'oubliez pas : il ne peut pas être récupéré.</small></label>
+      <label>Confirmer le mot de passe<input name="pass2" type="password" autocomplete="new-password" required minlength="8"></label>
+      <button class="btn primary" type="submit">Créer mon compte</button>
+    </form>
+    <p id="auth-msg" class="msg"></p>
+  </div>
+</section>
+
+<!-- Liste des discussions -->
+<section id="v-home" class="view hidden">
+  <header class="bar">
+    <h1 class="title">Tuko</h1>
+    <span id="net-state" class="pill">…</span>
+    <button class="icon" id="b-near" title="Proximité (sans internet)"><svg><use href="#i-near"/></svg></button>
+    <button class="icon" id="b-me" title="Mon profil"><svg><use href="#i-user"/></svg></button>
+  </header>
+  <div id="install" class="banner hidden"><span>Installer Tuko sur ce téléphone</span><button class="btn small" id="b-install">Installer</button></div>
+  <ul id="chats" class="list"></ul>
+  <div id="empty" class="empty hidden">
+    <p>Aucune discussion pour l'instant.</p>
+    <p class="muted">Touchez le bouton + pour ajouter quelqu'un par son identifiant, son numéro ou son code QR.</p>
+  </div>
+  <button class="fab" id="b-new" title="Nouvelle discussion"><svg><use href="#i-plus"/></svg></button>
+</section>
+
+<!-- Discussion -->
+<section id="v-chat" class="view hidden">
+  <header class="bar">
+    <button class="icon" data-back><svg><use href="#i-back"/></svg></button>
+    <div class="who"><div id="c-name" class="title"></div><div id="c-sub" class="sub"></div></div>
+  </header>
+  <div id="msgs" class="msgs"></div>
+  <div id="rec" class="rec hidden">
+    <span class="dot"></span><span id="rec-time">0:00</span><span class="muted grow">Enregistrement…</span>
+    <button class="icon" id="rec-cancel" title="Annuler"><svg><use href="#i-x"/></svg></button>
+    <button class="icon accent" id="rec-send" title="Envoyer"><svg><use href="#i-send"/></svg></button>
+  </div>
+  <form id="composer" class="composer">
+    <button type="button" class="icon" id="b-img" title="Envoyer une photo"><svg><use href="#i-img"/></svg></button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <textarea id="text" rows="1" placeholder="Message" autocomplete="off"></textarea>
+    <button type="button" class="icon accent" id="b-mic" title="Message vocal"><svg><use href="#i-mic"/></svg></button>
+    <button type="submit" class="icon accent hidden" id="b-send" title="Envoyer"><svg><use href="#i-send"/></svg></button>
+  </form>
+</section>
+
+<!-- Nouvelle discussion -->
+<section id="v-new" class="view hidden">
+  <header class="bar">
+    <button class="icon" data-back><svg><use href="#i-back"/></svg></button>
+    <div class="title">Nouvelle discussion</div>
+  </header>
+  <div class="pad">
+    <form id="f-find" class="row">
+      <input id="find" placeholder="Identifiant ou numéro de téléphone" autocapitalize="none" required>
+      <button class="btn primary" type="submit">Chercher</button>
+    </form>
+    <p id="find-msg" class="msg"></p>
+    <div class="actions">
+      <button class="act" id="b-group"><svg><use href="#i-group"/></svg><span>Nouveau groupe</span></button>
+      <button class="act" id="b-scan-contact"><svg><use href="#i-qr"/></svg><span>Scanner un code</span></button>
+      <button class="act" id="b-myqr"><svg><use href="#i-share"/></svg><span>Mon code à partager</span></button>
+    </div>
+    <h3 class="h">Contacts</h3>
+    <ul id="contacts" class="list"></ul>
+  </div>
+</section>
+
+<!-- Groupe -->
+<section id="v-group" class="view hidden">
+  <header class="bar">
+    <button class="icon" data-back><svg><use href="#i-back"/></svg></button>
+    <div class="title">Nouveau groupe</div>
+  </header>
+  <div class="pad">
+    <label class="lbl">Nom du groupe<input id="g-name" maxlength="40" placeholder="Ex. Famille"></label>
+    <h3 class="h">Membres</h3>
+    <ul id="g-members" class="list"></ul>
+    <button class="btn primary wide" id="b-g-create">Créer le groupe</button>
+    <p id="g-msg" class="msg"></p>
+  </div>
+</section>
+
+<!-- Profil -->
+<section id="v-me" class="view hidden">
+  <header class="bar">
+    <button class="icon" data-back><svg><use href="#i-back"/></svg></button>
+    <div class="title">Mon profil</div>
+  </header>
+  <div class="pad">
+    <div class="card center">
+      <div id="me-av" class="av big"></div>
+      <div id="me-name" class="strong"></div>
+      <div id="me-user" class="muted"></div>
+    </div>
+    <div class="card center">
+      <p class="muted">Faites scanner ce code pour qu'on vous ajoute</p>
+      <div id="me-qr" class="qr"></div>
+      <button class="btn" id="b-share-link"><svg class="ic"><use href="#i-share"/></svg> Partager mon lien d'invitation</button>
+    </div>
+    <div class="card">
+      <div class="line"><span>Connexion</span><span id="me-net" class="muted"></span></div>
+      <div class="line"><span>Notifications</span><button class="btn small" id="b-notif">Activer</button></div>
+      <div class="line"><span>Messages en attente d'envoi</span><span id="me-outbox" class="muted">0</span></div>
+    </div>
+    <div class="card">
+      <p class="muted small">Vos messages sont chiffrés sur votre téléphone avant de partir. Ils transitent par des relais gratuits qui ne peuvent pas les lire. Seules les personnes de la discussion peuvent les ouvrir.</p>
+    </div>
+    <button class="btn danger wide" id="b-logout">Se déconnecter de ce téléphone</button>
+  </div>
+</section>
+
+<!-- Proximité -->
+<section id="v-near" class="view hidden">
+  <header class="bar">
+    <button class="icon" data-back><svg><use href="#i-back"/></svg></button>
+    <div class="title">Proximité, sans internet</div>
+  </header>
+  <div class="pad">
+    <div id="near-intro">
+      <p class="muted">Pour discuter sans internet ni crédit : soyez sur le même Wi-Fi, ou l'un des deux active le <b>point d'accès</b> (partage de connexion) et l'autre s'y connecte. Les données mobiles peuvent rester coupées.</p>
+      <p class="muted">Ensuite, comme pour un jeu en réseau local, vous échangez deux codes QR.</p>
+      <button class="btn primary wide" id="b-host">1. Je crée la liaison</button>
+      <button class="btn wide" id="b-join">2. Je rejoins (je scanne le code de l'autre)</button>
+    </div>
+    <div id="near-step" class="hidden">
+      <p id="near-text" class="center"></p>
+      <div id="near-qr" class="qr"></div>
+      <video id="near-video" class="scan hidden" muted playsinline></video>
+      <div class="row">
+        <button class="btn" id="b-near-scan">Scanner sa réponse</button>
+        <button class="btn" id="b-near-copy">Copier le code</button>
+        <button class="btn" id="b-near-paste">Coller un code</button>
+      </div>
+      <p id="near-msg" class="msg"></p>
+      <button class="btn wide" id="b-near-cancel">Annuler</button>
+    </div>
+  </div>
+</section>
+
+<!-- Fenêtres -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-box">
+    <div class="sheet-head"><span id="sheet-title"></span><button class="icon" id="sheet-x"><svg><use href="#i-x"/></svg></button></div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+<div id="viewer" class="viewer hidden"><img alt=""></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="vendor/nostr.bundle.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js" defer></script>
+<script src="js/db.js"></script>
+<script src="js/net.js"></script>
+<script src="js/local.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
